@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { BrowseFilters, BrowseSort, Category } from "../../router";
 import {
@@ -11,7 +11,6 @@ import {
   yesNoOptions,
 } from "../../data/browse";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 type FilterBarProps = {
@@ -63,13 +62,12 @@ export function MobileFilterButton(props: FilterBarProps) {
 
   return (
     <div className="space-y-2 rounded-2xl border border-border bg-background p-2">
-      <SearchField filters={props.filters} onFiltersChange={props.onFiltersChange} />
       <div className="grid grid-cols-[1fr_1fr] gap-2">
         <button
           type="button"
           onClick={() => setOpen((current) => !current)}
           aria-expanded={open}
-          className="flex items-center justify-center gap-2 rounded-full border border-border bg-muted/60 px-4 py-3"
+          className="flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-muted/60 px-4"
           style={{ fontSize: "0.875rem" }}
         >
           <SlidersHorizontal className="size-4" />
@@ -80,6 +78,7 @@ export function MobileFilterButton(props: FilterBarProps) {
           value={props.sort}
           options={sortOptions}
           onValueChange={(value) => props.onSortChange(value as BrowseSort)}
+          triggerClassName="!h-12"
         />
       </div>
       {open ? (
@@ -154,26 +153,6 @@ function useValidModelFilter({ filters, options, onFiltersChange }: FilterBarPro
   }, [filters, onFiltersChange, options.model]);
 }
 
-function SearchField({
-  filters,
-  onFiltersChange,
-}: {
-  filters: BrowseFilters;
-  onFiltersChange: (filters: BrowseFilters) => void;
-}) {
-  return (
-    <div className="relative">
-      <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        value={filters.query}
-        onChange={(event) => onFiltersChange({ ...filters, query: event.target.value })}
-        placeholder="Search listings"
-        className="h-10 rounded-full bg-muted/60 pl-11"
-      />
-    </div>
-  );
-}
-
 function FilterMeta({
   hasActiveFilters,
   onClear,
@@ -200,15 +179,17 @@ function FilterSelect({
   value,
   options,
   onValueChange,
+  triggerClassName = "!h-10",
 }: {
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onValueChange: (value: string) => void;
+  triggerClassName?: string;
 }) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className="h-10 rounded-full border-border bg-muted/60 px-4">
+      <SelectTrigger className={`${triggerClassName} rounded-full border-border bg-muted/60 px-4`}>
         <SelectValue placeholder={label} />
       </SelectTrigger>
       <SelectContent>
