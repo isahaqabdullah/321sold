@@ -4,18 +4,55 @@ import { Badge } from "../ui/badge";
 import { ShieldCheck, FileCheck } from "lucide-react";
 import { Link } from "react-router";
 import { SaveListingButton } from "./SaveListingButton";
+import { useRef, useState } from "react";
 
 export function ListingCard({ listing }: { listing: Listing }) {
+  const images = listing.gallery?.length ? listing.gallery : [listing.image];
+  const [activeImage, setActiveImage] = useState(0);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const hasMultipleImages = images.length > 1;
+  const showPreviousImage = () => setActiveImage((current) => (current === 0 ? images.length - 1 : current - 1));
+  const showNextImage = () => setActiveImage((current) => (current + 1) % images.length);
+  const handleImagePointerDown = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    if (!hasMultipleImages) return;
+    swipeStart.current = { x: event.clientX, y: event.clientY };
+  };
+  const handleImagePointerUp = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    if (!swipeStart.current || !hasMultipleImages) return;
+
+    const deltaX = event.clientX - swipeStart.current.x;
+    const deltaY = event.clientY - swipeStart.current.y;
+    swipeStart.current = null;
+    if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+
+    event.preventDefault();
+    suppressClick.current = true;
+    if (deltaX > 0) showPreviousImage();
+    else showNextImage();
+  };
+  const handleImageClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!suppressClick.current) return;
+    event.preventDefault();
+    suppressClick.current = false;
+  };
+
   return (
     <article className="group flex flex-col text-left">
       <div className="relative">
         <Link
           to={`/listing/${listing.id}`}
           aria-label={`View ${listing.title}`}
-          className="block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted"
+          className="block aspect-[4/3] w-full touch-pan-y overflow-hidden rounded-2xl bg-muted"
+          onPointerDown={handleImagePointerDown}
+          onPointerUp={handleImagePointerUp}
+          onPointerCancel={() => {
+            swipeStart.current = null;
+          }}
+          onClick={handleImageClick}
         >
           <ImageWithFallback
-            src={listing.image}
+            src={images[activeImage]}
             alt={listing.title}
             className="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
