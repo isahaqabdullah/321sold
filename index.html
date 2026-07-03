@@ -1,0 +1,35 @@
+
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>321Sold Marketplace</title>
+      <meta name="description" content="A premium marketplace for cars, parts, watches, and automotive lifestyle items." />
+      <meta name="robots" content="noindex, nofollow" />
+      <script>
+        (() => {
+          try {
+            const stored = window.localStorage.getItem("321sold:theme:v1");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const theme = stored === "dark" || (!stored && prefersDark) ? "dark" : "light";
+            document.documentElement.classList.toggle("dark", theme === "dark");
+            document.documentElement.style.colorScheme = theme;
+          } catch {
+            document.documentElement.style.colorScheme = "light";
+          }
+        })();
+      </script>
+      <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
+      
+    </head>
+
+    <body>
+      
+      <div id="root"></div>
+      <script type="module" src="/src/main.tsx"></script>
+      
+    </body>
+  </html>
+  
